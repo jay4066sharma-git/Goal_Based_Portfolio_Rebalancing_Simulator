@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoalPath — Goal-Based Portfolio Simulator</title>
+<meta name="description" content="Plan several financial goals on one budget. Monte Carlo simulation, glide paths, priority-based SIP allocation and scenario stress tests.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="hdr">
+  <div class="htop">
+    <div class="hlogo">🎯</div>
+    <div><div class="htitle">GoalPath</div><div class="hsub">Goal-based portfolio simulator</div></div>
+    <div class="hchip" id="hchip">Simulating…</div>
+  </div>
+  <div class="nav" role="tablist">
+    <button class="nb on" role="tab" onclick="gt('goals')">🎯 Goals &amp; Budget</button>
+    <button class="nb" role="tab" onclick="gt('plan')">📊 Plan</button>
+    <button class="nb" role="tab" onclick="gt('scen')">🌪️ Scenarios</button>
+    <button class="nb" role="tab" onclick="gt('assump')">⚙️ Assumptions</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- GOALS -->
+<div class="panel on" id="p-goals">
+  <div class="g4 keep2" id="gstrip" style="margin-bottom:14px"></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ctitle">💰 Contribution &amp; risk</div>
+        <div class="slrow"><label for="sb">Monthly budget</label><input type="range" id="sb" min="5000" max="300000" step="1000" oninput="setA('budget',+this.value)"><span id="vsb"></span></div>
+        <div class="slrow"><label for="ss">Annual SIP step-up</label><input type="range" id="ss" min="0" max="15" step="1" oninput="setA('step',this.value/100)"><span id="vss"></span></div>
+        <div class="slrow"><label for="sf">Target confidence</label><input type="range" id="sf" min="50" max="95" step="5" oninput="setA('conf',this.value/100)"><span id="vsf"></span></div>
+        <div class="slrow"><label for="sp">Risk profile</label><select id="sp" onchange="setA('profile',this.value)"></select></div>
+        <div class="note">Goals are funded in priority order (Essential, then Important, then Aspirational; shorter horizons first) until the budget runs out. Confidence is the share of 1,000 simulated markets in which a goal reaches its inflation-adjusted target.</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctitle">➕ Add a goal</div>
+        <div class="row"><select class="in" id="gnew" style="max-width:240px" aria-label="Goal type"></select><button class="btn" onclick="gAdd()">Add goal</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn sec" onclick="gSample()">Load sample plan</button><button class="btn sec" onclick="gClear()">Clear all</button></div>
+        <div class="note" style="margin-top:10px">Costs are entered in today's money (₹ lakh). The simulator inflates each goal to its future cost.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="ctitle">🎯 Your goals</div><div id="glist"></div></div>
+</div>
+
+<!-- PLAN -->
+<div class="panel" id="p-plan">
+  <div class="g4 keep2" id="pstrip" style="margin-bottom:14px"></div>
+  <div class="ins" id="pins" style="margin:0 0 14px"></div>
+  <div class="g2" id="pcards" style="margin-bottom:14px"></div>
+  <div class="card" id="pdetail"></div>
+  <div class="card"><div class="ctitle">📋 Plan table</div><div class="tw" id="ptable"></div>
+    <div class="row" style="margin-top:12px"><button class="btn sec" onclick="exportCsv()">⬇️ Download plan (CSV)</button></div></div>
+</div>
+
+<!-- SCENARIOS -->
+<div class="panel" id="p-scen">
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">📉 Crash scenario</div>
+      <div class="slrow"><label for="cp">Equity crash</label><input type="range" id="cp" min="10" max="60" step="5" oninput="setA('crashPct',+this.value)"><span id="vcp"></span></div>
+      <div class="slrow"><label for="cy">Crash hits in year</label><input type="range" id="cy" min="1" max="20" oninput="setA('crashYear',+this.value)"><span id="vcy"></span></div>
+      <div class="note">Every scenario re-runs your current plan (same SIPs, same 1,000 market paths) under different conditions, so the differences come only from the scenario.</div>
+    </div>
+    <div class="card"><div class="ctitle">💡 What this tells you</div><div id="sins"></div></div>
+  </div>
+  <div class="card"><div class="ctitle">🌪️ Scenario comparison</div><div class="tw" id="stable"></div></div>
+</div>
+
+<!-- ASSUMPTIONS -->
+<div class="panel" id="p-assump">
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">📈 Market assumptions</div>
+      <div class="slrow"><label for="am">Equity return (p.a.)</label><input type="range" id="am" min="5" max="15" step="0.5" oninput="setA('eqMu',this.value/100)"><span id="vam"></span></div>
+      <div class="slrow"><label for="as">Equity volatility</label><input type="range" id="as" min="8" max="30" step="1" oninput="setA('eqSd',this.value/100)"><span id="vas"></span></div>
+      <div class="slrow"><label for="dm">Debt return (p.a.)</label><input type="range" id="dm" min="4" max="9" step="0.5" oninput="setA('dbMu',this.value/100)"><span id="vdm"></span></div>
+      <div class="slrow"><label for="ds">Debt volatility</label><input type="range" id="ds" min="0.5" max="5" step="0.5" oninput="setA('dbSd',this.value/100)"><span id="vds"></span></div>
+      <div class="row"><button class="btn sec" onclick="newDraw()">🎲 New random draw</button><span class="note" id="seedn"></span><button class="btn sec" onclick="resetAll()" style="margin-left:auto">Reset everything</button></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">🧪 How the model works</div>
+      <div class="note">
+        <b>Paths.</b> 1,000 simulated markets, monthly steps, up to 40 years. Equity and debt returns are log-normal and independent. A fixed seed keeps results stable while you move sliders.<br><br>
+        <b>Glide path.</b> Equity starts at your profile maximum and falls linearly to 10% over the final 10 years. Fixed-allocation goals keep one equity share. Portfolios are rebalanced monthly (simplified).<br><br>
+        <b>Targets.</b> Today's cost grows at each goal's inflation rate. Success means the simulated value at the goal date is at least that target.<br><br>
+        <b>Required SIP.</b> Found by bisection: the smallest starting monthly SIP (rounded up to ₹100) that reaches the confidence level, with the SIP stepping up every year.<br><br>
+        <b>Joint probability.</b> All goals share the same market paths, so "chance all goals are met" is the share of paths where every goal succeeds.
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="ctitle">⚠️ Limitations</div><div class="note">Costs, taxes, fees and income risk are ignored. Returns are assumptions, not forecasts, and real markets have fatter tails than a log-normal model. Equity and debt are assumed uncorrelated. Results are illustrative and are not investment advice.</div></div>
+</div>
+
+</div>
+<footer>Educational simulation. Models and figures are illustrative and are not investment advice.<span id="byline"></span></footer>
+<div class="toast" id="toast"></div>
+
+<script src="js/state.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui-goals.js"></script>
+<script src="js/ui-plan.js"></script>
+<script src="js/ui-scenarios.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
