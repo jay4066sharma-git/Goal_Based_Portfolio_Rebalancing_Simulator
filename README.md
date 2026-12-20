@@ -4,7 +4,7 @@ Plan several financial goals on one monthly budget. GoalPath simulates 1,000 mar
 
 **Live demo:** https://YOUR-USERNAME.github.io/REPO-NAME/
 
-![GoalPath plan screen](assets/screenshot.png)
+![GoalPath plan screen](goal_based_simulator-repo/assets/screenshot.png)
 
 ## Features
 
