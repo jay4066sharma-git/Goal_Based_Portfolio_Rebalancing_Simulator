@@ -2,7 +2,7 @@
 
 Plan several financial goals on one monthly budget. GoalPath simulates 1,000 market futures, works out the SIP each goal needs, funds goals in priority order and shows how the plan holds up when markets or inflation turn against you.
 
-**Live demo:** https://YOUR-USERNAME.github.io/REPO-NAME/
+**Live demo:** https://goalbasedsimulator-repo.vercel.app
 
 ![GoalPath plan screen](goal_based_simulator-repo/assets/screenshot.png)
 
