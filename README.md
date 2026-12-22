@@ -60,9 +60,6 @@ npm test
 
 The tests check that success probability never falls as the SIP rises, that the solved SIP reaches the target confidence, that results are deterministic for a fixed seed, that Essential goals are funded first and that the budget is never exceeded.
 
-## Deploy
-
-GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 ## Limitations
 
